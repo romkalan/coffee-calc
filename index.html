@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Кофейный калькулятор · Brew Master</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- библиотека для генерации QR-кода (легковесная) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-page: #f7f3eb;
+            --card-bg: #fffcf9;
+            --border-light: #e9dacb;
+            --text-primary: #3b2e24;
+            --text-secondary: #7e6a5a;
+            --accent: #b28b6f;
+            --accent-light: #d9c6b4;
+            --slider-bg: #ede3d9;
+            --input-bg: white;
+            --recipe-bg: #2e241e;
+            --recipe-text: #f3e7dc;
+            --shadow: rgba(0,0,0,0.05);
+            --chart-grid: #d6c7bb;
+            --ppm-bg: #e7dbcf;
+            --dropdown-bg: white;
+            --dropdown-hover: #f3ede7;
+            --dropdown-border: #e9dacb;
+            --thumb-color: #b28b6f;
+            --track-color: #e9dacb;
+            --track-light: #d6c4b4;
+            --origin-label: #7e6a5a;
+            --toggle-bg: #e9dacb;
+            --toggle-knob: #b28b6f;
+            --telegram-btn-bg: #e9e0d6;
+            --telegram-btn-hover: #ddd0c2;
+            --qr-bg: #ffffff;
+        }
+
+        body.dark {
+            --bg-page: #1a1512;
+            --card-bg: #2c241e;
+            --border-light: #4a3d33;
+            --text-primary: #efe2d4;
+            --text-secondary: #b9a595;
+            --accent: #c99e7c;
+            --accent-light: #5f4b3c;
+            --slider-bg: #3f3228;
+            --input-bg: #3a2e26;
+            --recipe-bg: #1f1814;
+            --recipe-text: #e6d7c8;
+            --shadow: rgba(0,0,0,0.3);
+            --chart-grid: #b89b82;
+            --ppm-bg: #3f3228;
+            --dropdown-bg: #3a2e26;
+            --dropdown-hover: #4e3f34;
+            --dropdown-border: #4a3d33;
+            --thumb-color: #c99e7c;
+            --track-color: #5f4b3c;
+            --track-light: #7e6a5a;
+            --origin-label: #d4c3b5;
+            --toggle-bg: #4a3d33;
+            --toggle-knob: #c99e7c;
+            --telegram-btn-bg: #3f3228;
+            --telegram-btn-hover: #5a4a3c;
+            --qr-bg: #2c241e;
+        }
+
+        body {
+            background: var(--bg-page);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 1.5rem 1rem 2.5rem;
+            display: flex;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .app {
+            max-width: 980px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px -12px var(--shadow), 0 8px 20px var(--shadow);
+            padding: 1.8rem 2rem 2.2rem;
+            border: 1px solid var(--border-light);
+            transition: background 0.2s, border-color 0.2s;
+            position: relative;
+        }
+
+        .watermark {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            letter-spacing: 0.5px;
+        }
+
+        /* Telegram promo block – ненавязчиво */
+        .telegram-promo {
+            display: flex;
+            align-items: center;
+            justify-content: center; /* Центрируем содержимое на всех экранах */
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            padding: 8px 10px;
+            background: var(--slider-bg);
+            border-radius: 60px;
+            transition: all 0.2s;
+            border: 1px solid var(--border-light);
+        }
+        .qr-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .qr-container {
+            background: var(--qr-bg);
+            padding: 6px;
+            border-radius: 16px;
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px var(--shadow);
+            transition: transform 0.2s ease;
+        }
+        .qr-container:hover {
+            transform: scale(1.02);
+        }
+        #telegramQr {
+            width: 64px !important;
+            height: 64px !important;
+        }
+        #telegramQr img,
+        #telegramQr canvas,
+        #telegramQr table {
+            width: 64px !important;
+            height: 64px !important;
+            border-radius: 8px;
+        }
+        .telegram-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--telegram-btn-bg);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(2px);
+        }
+        .telegram-link-btn:hover {
+            background: var(--telegram-btn-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px var(--shadow);
+        }
+        .telegram-link-mobile {
+            display: none;
+            background: var(--telegram-btn-bg);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-decoration: none;
+            text-align: center;
+            flex: 1;
+            border: 1px solid var(--border-light);
+            transition: background 0.2s;
+        }
+        .telegram-link-mobile:hover {
+            background: var(--telegram-btn-hover);
+        }
+
+        /* скрываем мобильную ссылку на десктопе, а на мобиле — qr-область */
+        @media (max-width: 680px) {
+            .qr-area {
+                display: none;
+            }
+            .telegram-link-mobile {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 6px;
+                width: 100%;
+		text-align: center;
+            }
+            .telegram-promo {
+                justify-content: center;
+            }
+        }
+
+        @media (min-width: 681px) {
+            .telegram-link-mobile {
+                display: none;
+            }
+        }
+
+        h1 {
+            font-weight: 500;
+            font-size: clamp(1.6rem, 5vw, 2rem);
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 1rem;
+            color: var(--text-secondary);
+            font-size: clamp(0.75rem, 3vw, 0.9rem);
+        }
+
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 26px;
+            cursor: pointer;
+        }
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider-round {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            transition: 0.3s;
+            border-radius: 34px;
+            border: 1px solid var(--border-light);
+        }
+        .slider-round:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 2px;
+            background-color: var(--toggle-knob);
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider-round:before {
+            transform: translateX(24px);
+        }
+        .theme-switch:hover .slider-round {
+            filter: brightness(0.95);
+        }
+        .theme-label {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-bottom: 1.2rem;
+        }
+
+        .method-btn {
+            background: var(--slider-bg);
+            border: none;
+            border-radius: 60px;
+            padding: 0.8rem 0.2rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            border: 1px solid transparent;
+            font-size: 0.95rem;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: pointer;
+        }
+        .method-btn:hover {
+            transform: scale(1.02);
+            filter: brightness(0.97);
+        }
+        .method-btn.active {
+            background: var(--accent);
+            box-shadow: 0 6px 14px rgba(178, 139, 111, 0.3);
+        }
+        .method-btn.active:hover {
+            filter: brightness(1.05);
+            transform: scale(1.01);
+        }
+
+        .dose-row {
+            background: var(--slider-bg);
+            padding: 1.2rem 1.5rem;
+            border-radius: 48px;
+            margin: 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            transition: padding 0.2s;
+        }
+
+        .dose-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            flex: 2 1 auto;
+        }
+
+        .input-with-buttons {
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border-radius: 60px;
+            border: 1px solid var(--border-light);
+            transition: all 0.2s;
+            flex: 1 1 180px;
+            overflow: hidden;
+        }
+        .input-with-buttons:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(178, 139, 111, 0.2);
+        }
+        .input-with-buttons .step-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            width: 36px;
+            height: 40px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .input-with-buttons .step-btn:hover {
+            background: var(--accent-light);
+            color: var(--text-primary);
+            transform: scale(1.05);
+        }
+        .input-with-buttons input {
+            width: 80px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            outline: none;
+            padding: 10px 0;
+            -moz-appearance: textfield;
+        }
+        .input-with-buttons input::-webkit-inner-spin-button,
+        .input-with-buttons input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .dose-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+        }
+        .dose-item label {
+            color: var(--text-secondary);
+            font-weight: 450;
+            white-space: nowrap;
+        }
+
+        .swap-icon {
+            font-size: 1.4rem;
+            color: var(--accent);
+            opacity: 0.7;
+            width: 40px;
+            text-align: center;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .ratio-slider-container {
+            flex: 2 1 240px;
+            min-width: 180px;
+        }
+        .ratio-slider-container .slider-label {
+            margin-bottom: 4px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type="range"]:focus {
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: var(--track-color);
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+        body:not(.dark) #ratioSlider::-webkit-slider-runnable-track {
+            background: var(--track-light);
+        }
+        body:not(.dark) #ratioSlider::-moz-range-track {
+            background: var(--track-light);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--thumb-color);
+            margin-top: -6px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            background: var(--track-color);
+            border-radius: 10px;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--thumb-color);
+            cursor: pointer;
+            border: none;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]:disabled {
+            opacity: 0.6;
+        }
+
+        .selector-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px 24px;
+            align-items: center;
+            padding-right: 16px;
+            margin-bottom: 16px;
+        }
+
+        .origin-header label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--origin-label);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            min-width: 260px;
+            flex: 2;
+            user-select: none;
+        }
+
+        .custom-select-trigger {
+            background: var(--input-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 60px;
+            padding: 10px 18px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .custom-select-trigger:hover {
+            transform: scale(1.02);
+            border-color: var(--accent);
+        }
+        .custom-select-trigger .arrow {
+            transition: transform 0.2s;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .custom-select-wrapper.open .custom-select-trigger .arrow {
+            transform: rotate(180deg);
+        }
+
+        .custom-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--dropdown-bg);
+            border: 1px solid var(--dropdown-border);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -8px var(--shadow);
+            z-index: 100;
+            max-height: 280px;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+
+        .custom-select-wrapper.open .custom-options {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .custom-option {
+            padding: 12px 18px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: background 0.1s;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .custom-option:last-child {
+            border-bottom: none;
+        }
+        .custom-option:hover {
+            background: var(--dropdown-hover);
+        }
+        .custom-option.selected {
+            background: var(--accent-light);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .hidden-select {
+            display: none;
+        }
+
+        .ppm-fixed {
+            background: var(--ppm-bg);
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: 500;
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            white-space: nowrap;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .slider-block {
+            margin: 16px 0 8px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-primary);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .recipe-card {
+            background: var(--recipe-bg);
+            color: var(--recipe-text);
+            border-radius: 28px;
+            padding: 1.5rem 1.8rem;
+            margin: 1.8rem 0;
+            box-shadow: inset 0 0 0 1px var(--border-light), 0 8px 18px var(--shadow);
+        }
+
+        .recipe-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 30px;
+            font-size: clamp(1rem, 4vw, 1.2rem);
+        }
+
+        .taste-section {
+            margin-top: 10px;
+        }
+
+        .radar-container {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 15px 10px 5px;
+            border: 1px solid var(--border-light);
+            width: 100%;
+        }
+
+        canvas#flavorChart {
+            width: 100% !important;
+            height: auto !important;
+            max-width: 500px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .sliders-taste {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 10px;
+            margin: 16px 0 8px;
+        }
+
+        .taste-slider-item {
+            flex: 1 0 140px;
+            min-width: 120px;
+        }
+
+        .taste-slider-item label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .footnote {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        .roast-note {
+            background: var(--accent-light);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            text-align: center;
+            margin-top: 16px;
+            border: 1px solid var(--border-light);
+        }
+
+        @media (max-width: 880px) {
+            .sliders-taste {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .taste-slider-item {
+                flex: none;
+                width: 100%;
+                margin-bottom: 4px;
+            }
+            .taste-slider-item label {
+                font-size: 0.7rem;
+                margin-bottom: 2px;
+            }
+            .taste-slider-item input[type="range"] {
+                margin-top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dose-row {
+                padding: 1rem;
+                gap: 12px;
+            }
+            .swap-icon {
+                display: none;
+            }
+            .dose-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .input-with-buttons {
+                flex: 1;
+            }
+            .ratio-slider-container {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .app {
+                padding: 1.2rem;
+            }
+            .selector-group {
+                flex-direction: column;
+                align-items: stretch;
+                padding-right: 0;
+            }
+            .custom-select-wrapper {
+                width: 100%;
+                min-width: unset;
+            }
+            .ppm-fixed {
+                justify-content: center;
+                white-space: normal;
+                text-align: center;
+            }
+            .recipe-card {
+                padding: 1rem;
+            }
+            .method-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .method-grid {
+                grid-template-columns: 1fr;
+            }
+            .dose-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-with-buttons {
+                width: 100%;
+            }
+            .dose-item label {
+                min-width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <h1>☕ brew·ratio</h1>
+        <div class="theme-switch-wrapper">
+            <span class="theme-label" id="themeLabel">🌙</span>
+            <label class="theme-switch">
+                <input type="checkbox" id="themeCheckbox">
+                <span class="slider-round"></span>
+            </label>
+        </div>
+    </div>
+    <div class="subhead">
+        <span>рецепт → сладость · кислотность · горечь · тело · аромат</span>
+        <span class="badge">ppm 140 const</span>
+    </div>
+
+    <div class="method-grid">
+        <button class="method-btn active" data-method="espresso">☕ эспрессо</button>
+        <button class="method-btn" data-method="filter">💧 фильтр</button>
+        <button class="method-btn" data-method="v60">🌀 V60</button>
+        <button class="method-btn" data-method="aeropress">⚡ аэропресс</button>
+    </div>
+
+    <div class="dose-row">
+        <div class="dose-group">
+            <div class="dose-item">
+                <label>☕ кофе (г)</label>
+                <div class="input-with-buttons">
+                    <button class="step-btn" data-step="-0.1" data-target="coffee">−</button>
+                    <input type="number" id="coffeeInput" value="18" step="0.1" min="5" max="100">
+                    <button class="step-btn" data-step="0.1" data-target="coffee">+</button>
+                </div>
+            </div>
+            <div class="swap-icon" id="swapFocus">⇄</div>
+            <div class="dose-item">
+                <label>💧 вода (мл)</label>
+                <div class="input-with-buttons">
+                    <button class="step-btn" data-step="-1" data-target="water">−</button>
+                    <input type="number" id="waterInput" value="288" step="1" min="30" max="1500">
+                    <button class="step-btn" data-step="1" data-target="water">+</button>
+                </div>
+            </div>
+        </div>
+        <div class="ratio-slider-container">
+            <div class="slider-label">
+                <label style="color: var(--text-secondary);">⚖️ brew ratio <span id="ratioDisplay">1:16.0</span></label>
+            </div>
+            <input type="range" id="ratioSlider" min="1.2" max="22.0" value="16.0" step="0.1">
+        </div>
+    </div>
+
+    <div class="origin-header">
+        <label>🌍 сорт</label>
+    </div>
+
+    <div class="selector-group">
+        <div class="custom-select-wrapper" id="customSelectWrapper">
+            <div class="custom-select-trigger">
+                <span id="selectedOriginText">Колумбия (Huila)</span>
+                <span class="arrow">▼</span>
+            </div>
+            <div class="custom-options" id="customSelectOptions">
+                <div class="custom-option" data-value="ethiopia">Эфиопия (Yirgacheffe)</div>
+                <div class="custom-option selected" data-value="colombia">Колумбия (Huila)</div>
+                <div class="custom-option" data-value="brazil">Бразилия (Mogiana)</div>
+                <div class="custom-option" data-value="kenya">Кения (Nyeri)</div>
+                <div class="custom-option" data-value="sumatra">Суматра (Gayo)</div>
+            </div>
+        </div>
+        <select id="originSelect" class="hidden-select">
+            <option value="ethiopia">Эфиопия (Yirgacheffe)</option>
+            <option value="colombia" selected>Колумбия (Huila)</option>
+            <option value="brazil">Бразилия (Mogiana)</option>
+            <option value="kenya">Кения (Nyeri)</option>
+            <option value="sumatra">Суматра (Gayo)</option>
+        </select>
+
+        <div class="ppm-fixed">
+            💧 ppm воды: 140 (стандарт)
+        </div>
+    </div>
+
+    <div class="slider-block">
+        <div class="slider-label">
+            <label>⚙️ помол <span id="grindMicron">550 µm</span></label>
+            <span id="grindLabel">средне-мелкий</span>
+        </div>
+        <input type="range" id="grindSlider" min="0" max="100" value="45" step="1">
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color: var(--text-secondary); flex-wrap: wrap;">
+            <span>мелкий (100 µm)</span><span>средний (600 µm)</span><span>крупный (1200 µm)</span>
+        </div>
+    </div>
+
+    <div class="recipe-card">
+        <div class="recipe-title" style="opacity:0.9; margin-bottom:10px;">📋 текущий рецепт</div>
+        <div class="recipe-details">
+            <div><span id="displayCoffee">18</span> г кофе</div>
+            <div><span id="displayWater">288</span> мл воды</div>
+            <div>brew ratio <span id="displayRatioVal">1:16.0</span></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:30px; flex-wrap:wrap;">
+            <div>⏱️ время: <span id="displayTime">3:00</span></div>
+            <div>🌡️ темп.: <span id="displayTemp">94°C</span></div>
+            <div>📏 помол: <span id="displayGrindText">средне-мелкий</span></div>
+        </div>
+    </div>
+
+    <div class="taste-section">
+        <div class="radar-container"><canvas id="flavorChart"></canvas></div>
+        <div class="sliders-taste" id="tasteSliders"></div>
+        <div class="footnote">* ползунки только для чтения — профиль согласно рецепту</div>
+    </div>
+    <div class="roast-note">
+        ⚡ Рецептура предполагает: для фильтра/воронки — светлая обжарка, для эспрессо — тёмная. Сорт влияет на профиль.
+    </div>
+
+    <!-- НЕНАВЯЗЧИВЫЙ БЛОК С TG КАНАЛОМ: QR + ссылка (десктоп) / мобильная ссылка -->
+    <div class="telegram-promo">
+        <div class="qr-area">
+            <div class="qr-container" id="qrContainer">
+                <div id="telegramQr"></div>
+            </div>
+            <a href="https://t.me/CoffeeAndTeaBrewingChannel" target="_blank" rel="noopener noreferrer" class="telegram-link-btn">
+                📱 Присоединяйся → Telegram
+            </a>
+        </div>
+        <a href="https://t.me/CoffeeAndTeaBrewingChannel" target="_blank" rel="noopener noreferrer" class="telegram-link-mobile">
+            📢 Наш Telegram-канал → присоединяйтесь
+        </a>
+    </div>
+
+    <div class="watermark">
+        © Разработано Roman Lantsov
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        const METHODS = {
+            espresso: {
+                name: 'Эспрессо', baseRatio: 2.0, baseTemp: 93, baseTimeMin: 0.45,
+                grindRecommend: 15,
+                baseProfile: { sweetness: 50, acidity: 35, bitterness: 75, body: 95, aroma: 70 },
+                ratioMin: 1.5, ratioMax: 3.0
+            },
+            filter: {
+                name: 'Фильтр', baseRatio: 17.0, baseTemp: 96, baseTimeMin: 4.0,
+                grindRecommend: 65,
+                baseProfile: { sweetness: 70, acidity: 60, bitterness: 40, body: 45, aroma: 80 },
+                ratioMin: 13.0, ratioMax: 18.0
+            },
+            v60: {
+                name: 'V60', baseRatio: 16.0, baseTemp: 94, baseTimeMin: 3.0,
+                grindRecommend: 45,
+                baseProfile: { sweetness: 75, acidity: 75, bitterness: 45, body: 55, aroma: 85 },
+                ratioMin: 13.0, ratioMax: 18.0
+            },
+            aeropress: {
+                name: 'Аэропресс', baseRatio: 15.0, baseTemp: 92, baseTimeMin: 2.0,
+                grindRecommend: 40,
+                baseProfile: { sweetness: 68, acidity: 60, bitterness: 50, body: 70, aroma: 78 },
+                ratioMin: 13.0, ratioMax: 18.0
+            }
+        };
+
+        const ORIGIN_PROFILES = {
+            ethiopia: { sweetness: 80, acidity: 90, bitterness: 30, body: 40, aroma: 95 },
+            colombia: { sweetness: 75, acidity: 70, bitterness: 45, body: 60, aroma: 80 },
+            brazil:   { sweetness: 70, acidity: 45, bitterness: 65, body: 75, aroma: 65 },
+            kenya:    { sweetness: 70, acidity: 92, bitterness: 40, body: 50, aroma: 90 },
+            sumatra:  { sweetness: 60, acidity: 35, bitterness: 70, body: 90, aroma: 60 }
+        };
+
+        const TASTE_KEYS = ['sweetness', 'acidity', 'bitterness', 'body', 'aroma'];
+        const TASTE_LABELS = {
+            sweetness: '🍯 Сладость', acidity: '🍋 Кислот.', bitterness: '🌰 Горечь',
+            body: '🥛 Тело', aroma: '👃 Аромат'
+        };
+        const FIXED_PPM = 140;
+
+        const methodBtns = document.querySelectorAll('.method-btn');
+        const coffeeInput = document.getElementById('coffeeInput');
+        const waterInput = document.getElementById('waterInput');
+        const ratioSlider = document.getElementById('ratioSlider');
+        const ratioDisplay = document.getElementById('ratioDisplay');
+        const originSelect = document.getElementById('originSelect');
+        const grindSlider = document.getElementById('grindSlider');
+        const grindLabel = document.getElementById('grindLabel');
+        const grindMicron = document.getElementById('grindMicron');
+        const displayCoffee = document.getElementById('displayCoffee');
+        const displayWater = document.getElementById('displayWater');
+        const displayRatioVal = document.getElementById('displayRatioVal');
+        const displayTime = document.getElementById('displayTime');
+        const displayTemp = document.getElementById('displayTemp');
+        const displayGrindText = document.getElementById('displayGrindText');
+        const slidersContainer = document.getElementById('tasteSliders');
+        const themeCheckbox = document.getElementById('themeCheckbox');
+        const themeLabel = document.getElementById('themeLabel');
+
+        const customSelectWrapper = document.getElementById('customSelectWrapper');
+        const selectedOriginText = document.getElementById('selectedOriginText');
+        const customOptionsContainer = document.getElementById('customSelectOptions');
+
+        let currentMethod = 'v60';
+        let chart;
+        const ctx = document.getElementById('flavorChart').getContext('2d');
+
+        // генерация QR-кода (телеграм канал)
+        if (document.getElementById('telegramQr')) {
+            new QRCode(document.getElementById('telegramQr'), {
+                text: "https://t.me/CoffeeAndTeaBrewingChannel",
+                width: 64,
+                height: 64,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.M
+            });
+        }
+
+        function setTheme(isDark) {
+            if (isDark) {
+                document.body.classList.add('dark');
+                themeCheckbox.checked = true;
+                themeLabel.innerHTML = '☀️';
+            } else {
+                document.body.classList.remove('dark');
+                themeCheckbox.checked = false;
+                themeLabel.innerHTML = '🌙';
+            }
+            if (chart) updateChartStyle();
+        }
+
+        themeCheckbox.addEventListener('change', (e) => {
+            setTheme(e.target.checked);
+        });
+
+        function updateChartStyle() {
+            if (!chart) return;
+            const isDark = document.body.classList.contains('dark');
+            const gridColor = isDark ? '#c4aa92' : '#d6c7bb';
+            const labelColor = isDark ? '#d4c3b5' : '#5e4c3d';
+            const tickColor = isDark ? '#b9a595' : '#7e6a5a';
+            chart.options.scales.r.grid.color = gridColor;
+            chart.options.scales.r.ticks.color = tickColor;
+            chart.options.scales.r.ticks.backdropColor = 'transparent';
+            chart.options.scales.r.pointLabels.color = labelColor;
+            chart.data.datasets[0].backgroundColor = isDark ? 'rgba(201,158,124,0.25)' : 'rgba(178,139,111,0.25)';
+            chart.data.datasets[0].borderColor = isDark ? '#c99e7c' : '#9f7a5e';
+            chart.data.datasets[0].pointBackgroundColor = isDark ? '#d4b69a' : '#5e4c3d';
+            chart.update();
+        }
+
+        function initStepButtons() {
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = btn.dataset.target;
+                    const step = parseFloat(btn.dataset.step);
+                    if (targetId === 'coffee') {
+                        let val = parseFloat(coffeeInput.value) || 18;
+                        val = Math.min(100, Math.max(5, val + step));
+                        coffeeInput.value = val.toFixed(1);
+                        onCoffeeChange();
+                    } else if (targetId === 'water') {
+                        let val = parseFloat(waterInput.value) || 288;
+                        val = Math.min(1500, Math.max(30, val + step));
+                        waterInput.value = Math.round(val);
+                        onWaterChange();
+                    }
+                });
+            });
+        }
+
+        function initCustomDropdown() {
+            const options = customOptionsContainer.querySelectorAll('.custom-option');
+            const currentValue = originSelect.value;
+            options.forEach(opt => {
+                if (opt.dataset.value === currentValue) {
+                    opt.classList.add('selected');
+                    selectedOriginText.textContent = opt.textContent;
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+
+            const trigger = customSelectWrapper.querySelector('.custom-select-trigger');
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                customSelectWrapper.classList.toggle('open');
+            });
+
+            options.forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const value = opt.dataset.value;
+                    const text = opt.textContent;
+                    originSelect.value = value;
+                    selectedOriginText.textContent = text;
+                    options.forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    customSelectWrapper.classList.remove('open');
+                    refreshAll();
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!customSelectWrapper.contains(e.target)) {
+                    customSelectWrapper.classList.remove('open');
+                }
+            });
+        }
+
+        function buildTasteSliders() {
+            slidersContainer.innerHTML = '';
+            TASTE_KEYS.forEach(key => {
+                const div = document.createElement('div');
+                div.className = 'taste-slider-item';
+                div.innerHTML = `<label>${TASTE_LABELS[key]} <span id="val_${key}">50</span></label>
+                    <input type="range" id="slider_${key}" min="0" max="100" value="50" step="1" disabled>`;
+                slidersContainer.appendChild(div);
+            });
+        }
+        buildTasteSliders();
+
+        function setTasteSliders(profile) {
+            TASTE_KEYS.forEach(key => {
+                const slider = document.getElementById(`slider_${key}`);
+                const span = document.getElementById(`val_${key}`);
+                if (slider && span) {
+                    slider.value = Math.round(profile[key]);
+                    span.textContent = Math.round(profile[key]);
+                }
+            });
+        }
+
+        function grindToMicron(g) {
+            return Math.round(100 + (g / 100) * 1100);
+        }
+
+        function calculateFlavorProfile(methodId, originId, grindVal, coffeeMass, waterMass) {
+            const method = METHODS[methodId];
+            const origin = ORIGIN_PROFILES[originId] || ORIGIN_PROFILES.colombia;
+            let profile = { ...method.baseProfile };
+            TASTE_KEYS.forEach(k => profile[k] = profile[k]*0.6 + origin[k]*0.4);
+            const ppm = FIXED_PPM;
+            const idealPPM = 140;
+            const ppmFactor = (ppm - idealPPM) / 200;
+            profile.acidity = Math.min(100, Math.max(15, profile.acidity - ppmFactor*15));
+            profile.body = Math.min(100, Math.max(15, profile.body + ppmFactor*12));
+            const recGrind = method.grindRecommend;
+            const grindDelta = (grindVal - recGrind) / 40;
+            profile.acidity = Math.min(100, Math.max(15, profile.acidity + grindDelta*15));
+            profile.bitterness = Math.min(100, Math.max(10, profile.bitterness - grindDelta*18));
+            profile.body = Math.min(100, Math.max(15, profile.body - grindDelta*12));
+            profile.sweetness = Math.min(100, Math.max(15, profile.sweetness + grindDelta*5));
+            profile.aroma = Math.min(100, Math.max(20, profile.aroma - Math.abs(grindDelta)*8));
+            const ratio = waterMass / coffeeMass;
+            const baseRatio = method.baseRatio;
+            const ratioFactor = (ratio - baseRatio) / 4;
+            profile.acidity = Math.min(100, Math.max(15, profile.acidity + ratioFactor*8));
+            profile.body = Math.min(100, Math.max(15, profile.body - ratioFactor*10));
+            profile.bitterness = Math.min(100, Math.max(10, profile.bitterness - ratioFactor*12));
+            const timeStr = displayTime.textContent;
+            const [min, sec] = timeStr.split(':').map(Number);
+            const currentTime = min + sec/60;
+            const currentTemp = parseInt(displayTemp.textContent) || method.baseTemp;
+            const tempFactor = (currentTemp - method.baseTemp) / 3;
+            profile.acidity = Math.min(100, Math.max(15, profile.acidity - tempFactor*6));
+            profile.bitterness = Math.min(100, Math.max(10, profile.bitterness + tempFactor*8));
+            const timeFactor = (currentTime - method.baseTimeMin) * 2;
+            profile.bitterness = Math.min(100, Math.max(10, profile.bitterness + timeFactor*6));
+            profile.body = Math.min(100, Math.max(15, profile.body + timeFactor*5));
+            profile.aroma = Math.min(100, Math.max(20, profile.aroma - Math.abs(timeFactor)*4));
+            TASTE_KEYS.forEach(k => profile[k] = Math.min(100, Math.max(10, profile[k])));
+            return profile;
+        }
+
+        function refreshAll() {
+            const method = METHODS[currentMethod];
+            const coffee = parseFloat(coffeeInput.value) || 18;
+            let water = parseFloat(waterInput.value) || (coffee * method.baseRatio);
+            const grind = parseFloat(grindSlider.value);
+            const origin = originSelect.value;
+            let ratio = water / coffee;
+            if (isNaN(ratio)) ratio = method.baseRatio;
+            ratioSlider.value = ratio;
+            ratioDisplay.textContent = `1:${ratio.toFixed(1)}`;
+            displayCoffee.textContent = coffee.toFixed(1);
+            displayWater.textContent = Math.round(water);
+            displayRatioVal.textContent = `1:${ratio.toFixed(1)}`;
+            const micron = grindToMicron(grind);
+            grindMicron.textContent = `${micron} µm`;
+            let grindDesc = grind<20?'очень мелкий':grind<35?'мелкий':grind<55?'средне-мелкий':grind<75?'средний':grind<90?'крупный':'очень крупный';
+            displayGrindText.textContent = grindDesc;
+            grindLabel.textContent = grindDesc;
+            const profile = calculateFlavorProfile(currentMethod, origin, grind, coffee, water);
+            setTasteSliders(profile);
+            updateChart(profile);
+        }
+
+        function updateChart(profile) {
+            const data = TASTE_KEYS.map(k=>profile[k]);
+            const isDark = document.body.classList.contains('dark');
+            const gridColor = isDark ? '#c4aa92' : '#d6c7bb';
+            const labelColor = isDark ? '#d4c3b5' : '#5e4c3d';
+            const tickColor = isDark ? '#b9a595' : '#7e6a5a';
+            if (chart) {
+                chart.data.datasets[0].data = data;
+                updateChartStyle();
+                chart.update();
+            } else {
+                chart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Сладость', 'Кислотность', 'Горечь', 'Тело', 'Аромат'],
+                        datasets: [{
+                            data: data,
+                            backgroundColor: isDark ? 'rgba(201,158,124,0.25)' : 'rgba(178,139,111,0.25)',
+                            borderColor: isDark ? '#c99e7c' : '#9f7a5e',
+                            borderWidth: 2.5,
+                            pointBackgroundColor: isDark ? '#d4b69a' : '#5e4c3d',
+                            pointBorderColor: 'transparent'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                ticks: { stepSize: 20, color: tickColor, backdropColor: 'transparent' },
+                                grid: { color: gridColor },
+                                pointLabels: { color: labelColor, font: { family: 'Inter', weight: '500', size: 12 } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function handleResize() {
+            if (chart) chart.resize();
+        }
+        window.addEventListener('resize', () => setTimeout(handleResize, 100));
+
+        function onCoffeeChange() {
+            const coffee = parseFloat(coffeeInput.value) || 18;
+            const ratio = parseFloat(ratioSlider.value);
+            waterInput.value = Math.round(coffee * ratio);
+            refreshAll();
+        }
+        function onWaterChange() {
+            const water = parseFloat(waterInput.value);
+            const coffee = parseFloat(coffeeInput.value) || 18;
+            if (water && coffee) {
+                const newRatio = water / coffee;
+                ratioSlider.value = newRatio;
+                ratioDisplay.textContent = `1:${newRatio.toFixed(1)}`;
+                refreshAll();
+            }
+        }
+        function onRatioChange() {
+            const coffee = parseFloat(coffeeInput.value) || 18;
+            const ratio = parseFloat(ratioSlider.value);
+            waterInput.value = Math.round(coffee * ratio);
+            ratioDisplay.textContent = `1:${ratio.toFixed(1)}`;
+            refreshAll();
+        }
+        function onGrindChange() { refreshAll(); }
+
+        function setMethod(methodId) {
+            currentMethod = methodId;
+            methodBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.method === methodId));
+            const method = METHODS[methodId];
+            ratioSlider.min = method.ratioMin;
+            ratioSlider.max = method.ratioMax;
+            grindSlider.value = method.grindRecommend;
+            displayTime.textContent = formatTime(method.baseTimeMin);
+            displayTemp.textContent = `${method.baseTemp}°C`;
+            const coffee = parseFloat(coffeeInput.value) || 18;
+            const baseRatio = method.baseRatio;
+            waterInput.value = Math.round(coffee * baseRatio);
+            ratioSlider.value = baseRatio;
+            ratioDisplay.textContent = `1:${baseRatio.toFixed(1)}`;
+            refreshAll();
+        }
+
+        function formatTime(mins) {
+            const m = Math.floor(mins);
+            const s = Math.round((mins - m) * 60);
+            return `${m}:${s.toString().padStart(2,'0')}`;
+        }
+
+        methodBtns.forEach(btn => btn.addEventListener('click', () => setMethod(btn.dataset.method)));
+        coffeeInput.addEventListener('input', onCoffeeChange);
+        waterInput.addEventListener('input', onWaterChange);
+        ratioSlider.addEventListener('input', onRatioChange);
+        grindSlider.addEventListener('input', onGrindChange);
+
+        function init() {
+            initCustomDropdown();
+            initStepButtons();
+            const activeBtn = document.querySelector('.method-btn.active');
+            const startMethod = activeBtn ? activeBtn.dataset.method : 'v60';
+            setMethod(startMethod);
+            setTheme(false);
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
