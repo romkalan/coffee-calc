@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Кофейный калькулятор · Brew Master</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <!-- библиотека для генерации QR-кода (легковесная) -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <title>Кофейный калькулятор · Brew Ratio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -19,8 +19,8 @@
             --card-bg: #fffcf9;
             --border-light: #e9dacb;
             --text-primary: #3b2e24;
-            --text-secondary: #7e6a5a;
-            --accent: #b28b6f;
+            --text-secondary: #6b5848;
+            --accent: #9f7a5e;
             --accent-light: #d9c6b4;
             --slider-bg: #ede3d9;
             --input-bg: white;
@@ -55,7 +55,7 @@
             --input-bg: #3a2e26;
             --recipe-bg: #1f1814;
             --recipe-text: #e6d7c8;
-            --shadow: rgba(0,0,0,0.3);
+            --shadow: rgba(0,0,0,0.4);
             --chart-grid: #b89b82;
             --ppm-bg: #3f3228;
             --dropdown-bg: #3a2e26;
@@ -76,9 +76,14 @@
             background: var(--bg-page);
             font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             padding: 1.5rem 1rem 2.5rem;
+            padding: 1.5rem max(1rem, env(safe-area-inset-right, 1rem)) max(2.5rem, env(safe-area-inset-bottom, 2.5rem)) max(1rem, env(safe-area-inset-left, 1rem));
             display: flex;
             justify-content: center;
+            line-height: 1.5;
+            touch-action: manipulation;
             transition: background 0.2s;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         .app {
@@ -128,8 +133,8 @@
             background: var(--qr-bg);
             padding: 6px;
             border-radius: 16px;
-            width: 72px;
-            height: 72px;
+            width: 92px;
+            height: 92px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -140,14 +145,16 @@
             transform: scale(1.02);
         }
         #telegramQr {
-            width: 64px !important;
-            height: 64px !important;
+            width: 80px;
+            height: 80px;
+            overflow: hidden;
+            border-radius: 8px;
         }
         #telegramQr img,
         #telegramQr canvas,
         #telegramQr table {
-            width: 64px !important;
-            height: 64px !important;
+            width: 80px;
+            height: 80px;
             border-radius: 8px;
         }
         .telegram-link-btn {
@@ -220,6 +227,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            text-wrap: balance;
         }
 
         .subhead {
@@ -305,6 +313,10 @@
             font-size: 0.95rem;
             transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
         .method-btn:hover {
             transform: scale(1.02);
@@ -312,11 +324,15 @@
         }
         .method-btn.active {
             background: var(--accent);
-            box-shadow: 0 6px 14px rgba(178, 139, 111, 0.3);
+            color: #fefcf9;
+            box-shadow: 0 6px 14px rgba(159, 122, 94, 0.35);
         }
         .method-btn.active:hover {
             filter: brightness(1.05);
             transform: scale(1.01);
+        }
+        .method-btn.active svg {
+            stroke: #fefcf9;
         }
 
         .dose-row {
@@ -358,8 +374,8 @@
             border: none;
             font-size: 1.2rem;
             font-weight: 600;
-            width: 36px;
-            height: 40px;
+            min-width: 44px;
+            min-height: 44px;
             cursor: pointer;
             color: var(--text-secondary);
             display: flex;
@@ -381,7 +397,7 @@
             font-weight: 500;
             color: var(--text-primary);
             outline: none;
-            padding: 10px 0;
+            padding: 14px 0;
             -moz-appearance: textfield;
         }
         .input-with-buttons input::-webkit-inner-spin-button,
@@ -402,13 +418,24 @@
         }
 
         .swap-icon {
-            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: var(--accent);
             opacity: 0.7;
-            width: 40px;
-            text-align: center;
-            pointer-events: none;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s;
             user-select: none;
+        }
+        .swap-icon:hover {
+            opacity: 1;
+            background: var(--accent-light);
+        }
+        .swap-icon:active {
+            transform: scale(0.92);
         }
 
         .ratio-slider-container {
@@ -612,6 +639,7 @@
             flex-wrap: wrap;
             gap: 20px 30px;
             font-size: clamp(1rem, 4vw, 1.2rem);
+            font-variant-numeric: tabular-nums;
         }
 
         .taste-section {
@@ -655,6 +683,16 @@
             color: var(--text-secondary);
             display: flex;
             justify-content: space-between;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--accent-light);
+            padding: 2px 12px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-primary);
         }
 
         .footnote {
@@ -740,6 +778,29 @@
             }
         }
 
+        svg.icon-inline {
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        .dose-item label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        *:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+
         @media (max-width: 480px) {
             .method-grid {
                 grid-template-columns: 1fr;
@@ -758,59 +819,120 @@
     </style>
 </head>
 <body>
+<svg style="display:none" aria-hidden="true">
+    <symbol id="icon-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
+        <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+    </symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 3h14l-4 14H9L5 3z"/><line x1="9" y1="17" x2="7" y2="21"/><line x1="15" y1="17" x2="17" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+    </symbol>
+    <symbol id="icon-v60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 3h10l-4 14h-2L7 3z"/><line x1="10" y1="17" x2="9" y2="21"/><line x1="14" y1="17" x2="15" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M12 6v3"/>
+    </symbol>
+    <symbol id="icon-aeropress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="3" width="10" height="14" rx="1"/><line x1="7" y1="5" x2="17" y2="5"/><line x1="10" y1="17" x2="8" y2="21"/><line x1="14" y1="17" x2="16" y2="21"/><line x1="12" y1="1" x2="12" y2="3"/>
+    </symbol>
+    <symbol id="icon-water" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </symbol>
+    <symbol id="icon-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="2" x2="12" y2="6"/><path d="M16 6H8"/><path d="M6 18l-1-8h14l-1 8"/><circle cx="12" cy="18" r="2"/>
+    </symbol>
+    <symbol id="icon-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+        <line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="9" y1="18" x2="12" y2="18"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+    </symbol>
+    <symbol id="icon-thermometer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+    </symbol>
+    <symbol id="icon-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><polyline points="16 2 20 6 16 10"/><line x1="20" y1="18" x2="4" y2="18"/><polyline points="8 14 4 18 8 22"/>
+    </symbol>
+    <symbol id="icon-telegram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-6-2 17-9z"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="icon-aroma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 8c3 0 3-4 6-4s3 4 6 4"/><path d="M5 12c3 0 3-4 6-4s3 4 6 4"/><path d="M5 16c3 0 3-4 6-4s3 4 6 4"/>
+    </symbol>
+</svg>
 <div class="app">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <h1>☕ brew·ratio</h1>
+        <h1><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg> brew·ratio</h1>
         <div class="theme-switch-wrapper">
-            <span class="theme-label" id="themeLabel">🌙</span>
-            <label class="theme-switch">
-                <input type="checkbox" id="themeCheckbox">
+            <span class="theme-label" id="themeLabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+            <label class="theme-switch" aria-label="Переключить тему">
+                <input type="checkbox" id="themeCheckbox" aria-label="Тёмная тема">
                 <span class="slider-round"></span>
             </label>
         </div>
     </div>
     <div class="subhead">
         <span>рецепт → сладость · кислотность · горечь · тело · аромат</span>
-        <span class="badge">ppm 140 const</span>
+        <span class="badge">ppm 140</span>
     </div>
 
     <div class="method-grid">
-        <button class="method-btn active" data-method="espresso">☕ эспрессо</button>
-        <button class="method-btn" data-method="filter">💧 фильтр</button>
-        <button class="method-btn" data-method="v60">🌀 V60</button>
-        <button class="method-btn" data-method="aeropress">⚡ аэропресс</button>
+        <button class="method-btn active" data-method="espresso"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg> эспрессо</button>
+        <button class="method-btn" data-method="filter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14l-4 14H9L5 3z"/><line x1="9" y1="17" x2="7" y2="21"/><line x1="15" y1="17" x2="17" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> фильтр</button>
+        <button class="method-btn" data-method="v60"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-4 14h-2L7 3z"/><line x1="10" y1="17" x2="9" y2="21"/><line x1="14" y1="17" x2="15" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> V60</button>
+        <button class="method-btn" data-method="aeropress"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="14" rx="1"/><line x1="7" y1="5" x2="17" y2="5"/><line x1="10" y1="17" x2="8" y2="21"/><line x1="14" y1="17" x2="16" y2="21"/></svg> аэропресс</button>
     </div>
 
     <div class="dose-row">
         <div class="dose-group">
             <div class="dose-item">
-                <label>☕ кофе (г)</label>
+                <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg> кофе (г)</label>
                 <div class="input-with-buttons">
-                    <button class="step-btn" data-step="-0.1" data-target="coffee">−</button>
+                    <button class="step-btn" data-step="-0.1" data-target="coffee" aria-label="Уменьшить кофе на 0.1г"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                     <input type="number" id="coffeeInput" value="18" step="0.1" min="5" max="100">
-                    <button class="step-btn" data-step="0.1" data-target="coffee">+</button>
+                    <button class="step-btn" data-step="0.1" data-target="coffee" aria-label="Увеличить кофе на 0.1г"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 </div>
             </div>
-            <div class="swap-icon" id="swapFocus">⇄</div>
+            <div class="swap-icon" id="swapFocus" role="button" tabindex="0" aria-label="Поменять местами кофе и воду" title="Поменять местами"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><polyline points="16 2 20 6 16 10"/><line x1="20" y1="18" x2="4" y2="18"/><polyline points="8 14 4 18 8 22"/></svg></div>
             <div class="dose-item">
-                <label>💧 вода (мл)</label>
+                <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> вода (мл)</label>
                 <div class="input-with-buttons">
-                    <button class="step-btn" data-step="-1" data-target="water">−</button>
+                    <button class="step-btn" data-step="-1" data-target="water" aria-label="Уменьшить воду на 1мл"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                     <input type="number" id="waterInput" value="288" step="1" min="30" max="1500">
-                    <button class="step-btn" data-step="1" data-target="water">+</button>
+                    <button class="step-btn" data-step="1" data-target="water" aria-label="Увеличить воду на 1мл"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 </div>
             </div>
         </div>
         <div class="ratio-slider-container">
             <div class="slider-label">
-                <label style="color: var(--text-secondary);">⚖️ brew ratio <span id="ratioDisplay">1:16.0</span></label>
+                <label style="color: var(--text-secondary);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="6"/><path d="M16 6H8"/><path d="M6 18l-1-8h14l-1 8"/><circle cx="12" cy="18" r="2"/></svg> brew ratio <span id="ratioDisplay">1:16.0</span></label>
             </div>
             <input type="range" id="ratioSlider" min="1.2" max="22.0" value="16.0" step="0.1">
         </div>
     </div>
 
     <div class="origin-header">
-        <label>🌍 сорт</label>
+        <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> сорт</label>
     </div>
 
     <div class="selector-group">
@@ -836,13 +958,13 @@
         </select>
 
         <div class="ppm-fixed">
-            💧 ppm воды: 140 (стандарт)
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> ppm воды: 140
         </div>
     </div>
 
     <div class="slider-block">
         <div class="slider-label">
-            <label>⚙️ помол <span id="grindMicron">550 µm</span></label>
+            <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> помол <span id="grindMicron">550 µm</span></label>
             <span id="grindLabel">средне-мелкий</span>
         </div>
         <input type="range" id="grindSlider" min="0" max="100" value="45" step="1">
@@ -852,16 +974,16 @@
     </div>
 
     <div class="recipe-card">
-        <div class="recipe-title" style="opacity:0.9; margin-bottom:10px;">📋 текущий рецепт</div>
+        <div class="recipe-title" style="opacity:0.9; margin-bottom:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="9" y1="18" x2="12" y2="18"/></svg> текущий рецепт</div>
         <div class="recipe-details">
             <div><span id="displayCoffee">18</span> г кофе</div>
             <div><span id="displayWater">288</span> мл воды</div>
             <div>brew ratio <span id="displayRatioVal">1:16.0</span></div>
         </div>
         <div style="margin-top:16px; display:flex; gap:30px; flex-wrap:wrap;">
-            <div>⏱️ время: <span id="displayTime">3:00</span></div>
-            <div>🌡️ темп.: <span id="displayTemp">94°C</span></div>
-            <div>📏 помол: <span id="displayGrindText">средне-мелкий</span></div>
+            <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> время: <span id="displayTime">3:00</span></div>
+            <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg> темп.: <span id="displayTemp">94°C</span></div>
+            <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="8"/><line x1="12" y1="4" x2="12" y2="6"/><line x1="16" y1="4" x2="16" y2="10"/><line x1="4" y1="8" x2="8" y2="8"/><line x1="4" y1="12" x2="6" y2="12"/><line x1="4" y1="16" x2="10" y2="16"/></svg> помол: <span id="displayGrindText">средне-мелкий</span></div>
         </div>
     </div>
 
@@ -871,7 +993,7 @@
         <div class="footnote">* ползунки только для чтения — профиль согласно рецепту</div>
     </div>
     <div class="roast-note">
-        ⚡ Рецептура предполагает: для фильтра/воронки — светлая обжарка, для эспрессо — тёмная. Сорт влияет на профиль.
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Рецептура предполагает: для фильтра/воронки — светлая обжарка, для эспрессо — тёмная. Сорт влияет на профиль.
     </div>
 
     <!-- НЕНАВЯЗЧИВЫЙ БЛОК С TG КАНАЛОМ: QR + ссылка (десктоп) / мобильная ссылка -->
@@ -881,19 +1003,21 @@
                 <div id="telegramQr"></div>
             </div>
             <a href="https://t.me/CoffeeAndTeaBrewingChannel" target="_blank" rel="noopener noreferrer" class="telegram-link-btn">
-                📱 Присоединяйся → Telegram
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-6-2 17-9z"/></svg> Присоединяйся → Telegram
             </a>
         </div>
         <a href="https://t.me/CoffeeAndTeaBrewingChannel" target="_blank" rel="noopener noreferrer" class="telegram-link-mobile">
-            📢 Наш Telegram-канал → присоединяйтесь
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-6-2 17-9z"/></svg> Наш Telegram-канал → присоединяйтесь
         </a>
     </div>
 
     <div class="watermark">
-        © Разработано Roman Lantsov
+        Разработано Roman Lantsov
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
     (function(){
         "use strict";
@@ -935,8 +1059,11 @@
 
         const TASTE_KEYS = ['sweetness', 'acidity', 'bitterness', 'body', 'aroma'];
         const TASTE_LABELS = {
-            sweetness: '🍯 Сладость', acidity: '🍋 Кислот.', bitterness: '🌰 Горечь',
-            body: '🥛 Тело', aroma: '👃 Аромат'
+            sweetness: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C8 6 6 10 6 14a6 6 0 0 0 12 0c0-4-2-8-6-12z"/></svg> Сладость',
+            acidity: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Кислот.',
+            bitterness: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg> Горечь',
+            body: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="M6 8h12"/><path d="M8 16h8"/></svg> Тело',
+            aroma: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8c3 0 3-4 6-4s3 4 6 4"/><path d="M5 12c3 0 3-4 6-4s3 4 6 4"/><path d="M5 16c3 0 3-4 6-4s3 4 6 4"/></svg> Аромат'
         };
         const FIXED_PPM = 140;
 
@@ -962,6 +1089,7 @@
         const customSelectWrapper = document.getElementById('customSelectWrapper');
         const selectedOriginText = document.getElementById('selectedOriginText');
         const customOptionsContainer = document.getElementById('customSelectOptions');
+        const swapIcon = document.getElementById('swapFocus');
 
         let currentMethod = 'v60';
         let chart;
@@ -971,8 +1099,8 @@
         if (document.getElementById('telegramQr')) {
             new QRCode(document.getElementById('telegramQr'), {
                 text: "https://t.me/CoffeeAndTeaBrewingChannel",
-                width: 64,
-                height: 64,
+                width: 80,
+                height: 80,
                 colorDark : "#000000",
                 colorLight : "#ffffff",
                 correctLevel : QRCode.CorrectLevel.M
@@ -983,17 +1111,23 @@
             if (isDark) {
                 document.body.classList.add('dark');
                 themeCheckbox.checked = true;
-                themeLabel.innerHTML = '☀️';
+                themeLabel.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
             } else {
                 document.body.classList.remove('dark');
                 themeCheckbox.checked = false;
-                themeLabel.innerHTML = '🌙';
+                themeLabel.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
             }
             if (chart) updateChartStyle();
         }
 
         themeCheckbox.addEventListener('change', (e) => {
             setTheme(e.target.checked);
+        });
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!themeCheckbox.checked !== e.matches) {
+                setTheme(e.matches);
+            }
         });
 
         function updateChartStyle() {
@@ -1035,7 +1169,9 @@
 
         function initCustomDropdown() {
             const options = customOptionsContainer.querySelectorAll('.custom-option');
+            const optionArray = Array.from(options);
             const currentValue = originSelect.value;
+            let activeIndex = 0;
             options.forEach(opt => {
                 if (opt.dataset.value === currentValue) {
                     opt.classList.add('selected');
@@ -1051,19 +1187,69 @@
                 customSelectWrapper.classList.toggle('open');
             });
 
+            function selectOption(opt) {
+                const value = opt.dataset.value;
+                const text = opt.textContent;
+                originSelect.value = value;
+                selectedOriginText.textContent = text;
+                options.forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                customSelectWrapper.classList.remove('open');
+                refreshAll();
+            }
+
             options.forEach(opt => {
                 opt.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const value = opt.dataset.value;
-                    const text = opt.textContent;
-                    originSelect.value = value;
-                    selectedOriginText.textContent = text;
-                    options.forEach(o => o.classList.remove('selected'));
-                    opt.classList.add('selected');
-                    customSelectWrapper.classList.remove('open');
-                    refreshAll();
+                    selectOption(opt);
                 });
             });
+
+            trigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    customSelectWrapper.classList.toggle('open');
+                    if (customSelectWrapper.classList.contains('open')) {
+                        const selected = optionArray.findIndex(o => o.classList.contains('selected'));
+                        activeIndex = selected >= 0 ? selected : 0;
+                        optionArray[activeIndex]?.focus();
+                    }
+                }
+                if (e.key === 'Escape') {
+                    customSelectWrapper.classList.remove('open');
+                    trigger.focus();
+                }
+            });
+
+            customOptionsContainer.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex + 1) % optionArray.length;
+                    optionArray[activeIndex]?.focus();
+                }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex - 1 + optionArray.length) % optionArray.length;
+                    optionArray[activeIndex]?.focus();
+                }
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectOption(optionArray[activeIndex]);
+                }
+                if (e.key === 'Escape') {
+                    customSelectWrapper.classList.remove('open');
+                    trigger.focus();
+                }
+            });
+
+            options.forEach(opt => {
+                opt.setAttribute('tabindex', '-1');
+                opt.setAttribute('role', 'option');
+            });
+            trigger.setAttribute('role', 'combobox');
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            selectedOriginText.setAttribute('aria-live', 'polite');
+            customOptionsContainer.setAttribute('role', 'listbox');
 
             document.addEventListener('click', (e) => {
                 if (!customSelectWrapper.contains(e.target)) {
@@ -1077,7 +1263,7 @@
             TASTE_KEYS.forEach(key => {
                 const div = document.createElement('div');
                 div.className = 'taste-slider-item';
-                div.innerHTML = `<label>${TASTE_LABELS[key]} <span id="val_${key}">50</span></label>
+                div.innerHTML = `<label style="display:flex;align-items:center;gap:4px">${TASTE_LABELS[key]} <span id="val_${key}">50</span></label>
                     <input type="range" id="slider_${key}" min="0" max="100" value="50" step="1" disabled>`;
                 slidersContainer.appendChild(div);
             });
@@ -1202,10 +1388,14 @@
             }
         }
 
+        let resizeTimer;
         function handleResize() {
             if (chart) chart.resize();
         }
-        window.addEventListener('resize', () => setTimeout(handleResize, 100));
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(handleResize, 150);
+        });
 
         function onCoffeeChange() {
             const coffee = parseFloat(coffeeInput.value) || 18;
@@ -1261,13 +1451,29 @@
         ratioSlider.addEventListener('input', onRatioChange);
         grindSlider.addEventListener('input', onGrindChange);
 
+        function handleSwap() {
+            const coffee = parseFloat(coffeeInput.value) || 18;
+            const water = parseFloat(waterInput.value) || 288;
+            coffeeInput.value = (water / 10).toFixed(1);
+            waterInput.value = Math.round(coffee * 10);
+            refreshAll();
+        }
+        swapIcon.addEventListener('click', handleSwap);
+        swapIcon.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSwap();
+            }
+        });
+
         function init() {
             initCustomDropdown();
             initStepButtons();
             const activeBtn = document.querySelector('.method-btn.active');
             const startMethod = activeBtn ? activeBtn.dataset.method : 'v60';
             setMethod(startMethod);
-            setTheme(false);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            setTheme(prefersDark);
         }
         init();
     })();
